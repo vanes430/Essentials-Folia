@@ -7,6 +7,7 @@ import com.earth2me.essentials.utils.NumberUtil;
 import com.earth2me.essentials.utils.StringUtil;
 import com.earth2me.essentials.utils.VersionUtil;
 import net.ess3.api.TranslatableException;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Server;
 import org.bukkit.entity.Player;
@@ -116,7 +117,11 @@ public class Commandclearinventory extends EssentialsCommand {
             if (showExtended) {
                 sender.sendTl(armor ? "inventoryClearingAllArmor" : "inventoryClearingAllItems", player.getDisplayName());
             }
-            Inventories.removeItems(player, item -> true, armor);
+            if (Bukkit.isOwnedByCurrentRegion(player)) {
+                Inventories.removeItems(player, item -> true, armor);
+            } else {
+                player.getScheduler().run(ess, task -> Inventories.removeItems(player, item -> true, armor), null);
+            }
         } else {
             for (final Item item : items) {
                 final ItemStack stack = new ItemStack(item.getMaterial());
